@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrazyXink - Cross-Chain Bridge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .logo::before {
+            content: "🚀";
+            font-size: 30px;
+        }
+
+        nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: #ffffff;
+            text-decoration: none;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        nav a:hover {
+            opacity: 1;
+        }
+
+        .bridge-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .protocol-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .protocol-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .protocol-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        .bridge-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chain-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .chain {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chain:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .arrow {
+            font-size: 24px;
+            color: #ffd700;
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .amount-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .token-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .token-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .token-btn.active {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #000000;
+            border-color: transparent;
+        }
+
+        .swap-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border: none;
+            border-radius: 10px;
+            color: #000000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 20px 0;
+        }
+
+        .swap-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .swap-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .transaction-details {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffd700;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .status-message.success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #00ff00;
+        }
+
+        .status-message.error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff0000;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .bridge-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .protocol-selector {
+                flex-wrap: wrap;
+            }
+
+            .protocol-btn {
+                font-size: 14px;
+                padding: 8px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">KrazyXink</div>
+            <nav>
+                <a href="#bridge">Bridge</a>
+                <a href="#history">History</a>
+                <a href="#about">About</a>
+            </nav>
+        </header>
+
+        <div class="bridge-container">
+            <h1>Cross-Chain Bridge</h1>
+
+            <div class="protocol-selector">
+                <button class="protocol-btn active" data-protocol="lifi">Li.Fi</button>
+                <button class="protocol-btn" data-protocol="hyperlane">Hyperlane</button>
+                <button class="protocol-btn" data-protocol="layerzero">LayerZero</button>
+            </div>
+
+            <div class="bridge-box">
+                <div class="chain-selector">
+                    <div class="chain" id="fromChain">
+                        <span>🔵</span>
+                        <span>Ethereum</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="chain" id="toChain">
+                        <span>🔴</span>
+                        <span>Polygon</span>
+                    </div>
+                </div>
+
+                <input type="number" class="amount-input" id="amount" placeholder="Enter amount" step="0.001" min="0">
+
+                <div class="token-selector">
+                    <button class="token-btn active" data-token="ETH">ETH</button>
+                    <button class="token-btn" data-token="USDC">USDC</button>
+                    <button class="token-btn" data-token="DAI">DAI</button>
+                    <button class="token-btn" data-token="USDT">USDT</button>
+                </div>
+            </div>
+
+            <button class="swap-button" id="swapButton">Bridge Assets</button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px;">Processing bridge transaction...</p>
+            </div>
+
+            <div class="transaction-details">
+                <div class="detail-row">
+                    <span>Bridge Fee:</span>
+                    <span id="bridgeFee">0.5%</span>
+                </div>
+                <div class="detail-row">
+                    <span>Estimated Time:</span>
+                    <span id="estimatedTime">2-5 minutes</span>
+                </div>
+                <div class="detail-row">
+                    <span>Minimum Amount:</span>
+                    <span id="minimumAmount">0.01 ETH</span>
+                </div>
+                <div class="detail-row">
+                    <span>You will receive:</span>
+                    <span id="receiveAmount">0 ETH</span>
+                </div>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            protocol: 'lifi',
+            fromChain: 'ethereum',
+            toChain: 'polygon',
+            token: 'ETH',
+            amount: '',
+            isProcessing: false
+        };
+
+        // DOM elements
+        const protocolButtons = document.querySelectorAll('.protocol-btn');
+        const tokenButtons = document.querySelectorAll('.token-btn');
+        const amountInput = document.getElementById('amount');
+        const swapButton = document.getElementById('swapButton');
+        const loading = document.getElementById('loading');
+        const statusMessage = document.getElementById('statusMessage');
+        const receiveAmount = document.getElementById('receiveAmount');
+        const bridgeFee = document.getElementById('bridgeFee');
+        const estimatedTime = document.getElementById('estimatedTime');
+        const minimumAmount = document.getElementById('minimumAmount');
+
+        // Protocol configurations
+        const protocolConfig = {
+            lifi: {
+                name: 'Li.Fi',
+                fee: '0.5%',
+                time: '2-5 minutes',
+                minAmount: '0.01'
+            },
+            hyperlane: {
+                name: 'Hyperlane',
+                fee: '0.3%',
+                time: '1-3 minutes',
+                minAmount: '0.005'
+            },
+            layerzero: {
+                name: 'LayerZero',
+                fee: '0.4%',
+                time: '3-7 minutes',
+                minAmount: '0.02'
+            }
+        };
+
+        // Chain configurations
+        const chainConfig = {
+            ethereum: { name: 'Ethereum', symbol: '🔵' },
+            polygon: { name: 'Polygon', symbol: '🟣' },
+            bsc: { name: 'BSC', symbol: '🟡' },
+            arbitrum: { name: 'Arbitrum', symbol: '🔵' },
+            optimism: { name: 'Optimism', symbol: '🔴' }
+        };
+
+        // Token configurations
+        const tokenConfig = {
+            ETH: { decimals: 18 },
+            USDC: { decimals: 6 },
+            DAI: { decimals: 18 },
+            USDT: { decimals: 6 }
+        };
+
+        // Initialize
+        function init() {
+            updateProtocolDetails();
+            setupEventListeners();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Protocol selection
+            protocolButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    protocolButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.protocol = btn.dataset.protocol;
+                    updateProtocolDetails();
+                });
+            });
+
+            // Token selection
+            tokenButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tokenButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    state.token = btn.dataset.token;
+                    updateReceiveAmount();
+                });
+            });
+
+            // Amount input
+            amountInput.addEventListener('input', (e) => {
+                state.amount = e.target.value;
+                updateReceiveAmount();
+            });
+
+            // Swap button
+            swapButton.addEventListener('click', handleBridge);
+
+            // Chain selectors (simplified for demo)
+            document.getElementById('fromChain').addEventListener('click', () => {
+                showMessage('Chain selection would open a modal with available chains', 'info');
+            });
+
+            document.getElementById('toChain').addEventListener('click', () => {
+                showMessage('Chain selection would open a modal with available chains', 'info');
+            });
+        }
+
+        // Update protocol details
+        function updateProtocolDetails() {
+            const config = protocolConfig[state.protocol];
+            bridgeFee.textContent = config.fee;
+            estimatedTime.textContent = config.time;
+            minimumAmount.textContent = `${config.minAmount} ${state.token}`;
+            updateReceiveAmount();
+        }
+
+        // Update receive amount
+        function updateReceiveAmount() {
+            const amount = parseFloat(state.amount) || 0;
+            const config = protocolConfig[state.protocol];
+            const feePercent = parseFloat(config.fee);
+            const feeAmount = amount * (feePercent / 100);
+            const receive = amount - feeAmount;
+            
+            if (amount > 0) {
+                receiveAmount.textContent = `${receive.toFixed(6)} ${state.token}`;
+            } else {
+                receiveAmount.textContent = `0 ${state.token}`;
+            }
+        }
+
+        // Handle bridge transaction
+        async function handleBridge() {
+            if (state.isProcessing) return;
+
+            const amount = parseFloat(state.amount);
+            const config = protocolConfig[state.protocol];
+            const minAmount = parseFloat(config.minAmount);
+
+            if (!amount || amount <= 0) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+
+            if (amount < minAmount) {
+                showMessage(`Minimum amount is ${config.minAmount} ${state.token}`, 'error');
+                return;
+            }
+
+            // Simulate bridge process
+            state.isProcessing = true;
+            swapButton.disabled = true;
+            loading.classList.add('active');
+            statusMessage.classList.remove('show');
+
+            try {
+                // Simulate API call
+                await simulateBridgeTransaction();
+                
+                showMessage(`Successfully bridged ${amount} ${state.token} from ${state.fromChain} to ${state.toChain} using ${config.name}!`, 'success');
+                
+                // Reset form
+                amountInput.value = '';
+                state.amount = '';
+                updateReceiveAmount();
+                
+            } catch (error) {
+                showMessage('Bridge transaction failed. Please try again.', 'error');
+            } finally {
+                state.isProcessing = false;
+                swapButton.disabled = false;
+                loading.classList.remove('active');
+            }
+        }
+
+        // Simulate bridge transaction
+        function simulateBridgeTransaction() {
+            return new Promise((resolve, reject) => {
+                // Simulate random success/failure for demo
+                setTimeout(() => {
+                    const success = Math.random() > 0.2; // 80% success rate
+                    if (success) {
+                        resolve();
+                    } else {
+                        reject(new Error('Transaction failed'));
+                    }
+                }, 3000 + Math.random() * 2000); // 3-5 seconds
+            });
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type} show`;
+            
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 5000);
+        }
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
